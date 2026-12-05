@@ -1,9 +1,10 @@
 {% extends "base.html" %}{% block title %}My bookings{% endblock %}
-{% block content %}<h1 class="h2 mb-3">My bookings</h1>
+{% from "_icons.html" import icon %}
+{% block content %}<header class="page-heading"><span class="eyebrow">EVENTSPHERE</span><h1 class="h2 mt-1">My tickets</h1><p class="muted">View your bookings and access your digital QR tickets.</p></header>
 {% for b in bookings %}
-<a class="text-decoration-none text-reset" href="/bookings/{{ b.id }}"><div class="panel mb-2 d-flex justify-content-between align-items-center">
- <div><strong>{{ b.event.title }}</strong><div class="small muted">{{ b.event.start|dt }} · {{ b.quantity }} × {{ b.category.name }}</div></div>
+<a class="text-decoration-none text-reset" href="/bookings/{{ b.id }}"><div class="panel booking-list-item mb-3 d-flex justify-content-between align-items-center gap-3">
+ <div class="booking-list-info"><span class="booking-list-icon">{{ icon('ticket') }}</span><div><span class="eyebrow">Booking #{{ b.id }}</span><div><strong>{{ b.event.title }}</strong></div><div class="small muted">{{ b.event.start|dt }} · {{ b.quantity }} × {{ b.category.name }}</div></div></div>
  <div class="text-end"><span class="badge text-bg-{{ 'success' if b.status == 'confirmed' else 'secondary' }}">{{ b.status }}</span>
-  <div class="small">{{ b.total|money }}</div></div></div></a>
-{% else %}<div class="panel muted">No bookings yet. <a href="/events">Browse events</a>.</div>{% endfor %}
+  <div class="small">{{ b.total|money }}</div><span class="small text-link">View tickets ↗</span></div></div></a>
+{% else %}<div class="panel empty-state"><span class="empty-icon">{{ icon('ticket') }}</span><h2 class="h4">Your next experience awaits</h2><p class="muted">You have no bookings yet. Explore events and your tickets will appear here.</p><a class="btn btn-teal" href="/events">Browse events {{ icon('arrow') }}</a></div>{% endfor %}
 {% endblock %}

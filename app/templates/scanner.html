@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Gate scanner{% endblock %}
 {% block content %}
-<h1 class="h2 mb-3">Gate scanner</h1>
+<header class="page-heading"><span class="eyebrow">STAFF WORKSPACE</span><h1 class="h2 mt-1">Gate scanner</h1><p class="muted">Select the event and scan a QR code or enter a ticket code manually.</p></header>
 <div class="panel mb-3">
  <label class="form-label" for="event">Event at this gate</label>
  <select class="form-select" id="event">{% for e in events %}<option value="{{ e.id }}">{{ e.title }} · {{ e.start|dt }}</option>{% endfor %}</select>
@@ -12,7 +12,7 @@
 </div>
 <form class="panel mb-3" id="manual"><label class="form-label" for="code">No camera? Type the ticket code</label>
  <div class="d-flex gap-2"><input class="form-control" id="code" autocomplete="off" autocapitalize="off" required><button class="btn btn-teal">Check</button></div></form>
-<div id="scan-result" class="text-center" hidden></div>
+<div id="scan-result" class="text-center" role="status" aria-live="polite" hidden></div>
 {% endblock %}
 {% block scripts %}
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
