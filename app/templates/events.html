@@ -1,37 +1,48 @@
-{% extends "base.html" %}{% block title %}Events · EventSphere{% endblock %}
+{% extends "base.html" %}{% block title %}Discover events · EventSphere{% endblock %}
+{% from "_icons.html" import icon %}
 {% block content %}
-<div class="hero"><h1>Find your next event</h1>
- <p>Book concerts, workshops and seminars, or hire a whole venue. Your ticket is a QR code on your phone.</p>
- <div class="search" role="search">
-  <input name="q" form="filters" value="{{ f.q }}" placeholder="Search events" aria-label="Search events">
-  <button class="btn btn-accent" form="filters">Search</button></div>
- <div class="chips">
-  <a class="chip {{ 'on' if not f.category }}" href="/events">All</a>
-  {% for c in event_categories %}<a class="chip {{ 'on' if f.category == c }}" href="/events?category={{ c }}">{{ c }}</a>{% endfor %}
-  <a class="chip" href="/hire">Hire a venue</a>
- </div></div>
-<form class="panel mb-4" id="filters" method="get" action="/events">
- <div class="row g-2">
-  <div class="col-6 col-md-3"><select class="form-select" name="category" aria-label="Category"><option value="">All categories</option>
-   {% for c in event_categories %}<option {{ 'selected' if f.category == c }}>{{ c }}</option>{% endfor %}</select></div>
-  <div class="col-6 col-md-3"><select class="form-select" name="venue_id" aria-label="Venue"><option value="">All venues</option>
-   {% for v in venues %}<option value="{{ v.id }}" {{ 'selected' if f.venue_id == v.id|string }}>{{ v.name }}</option>{% endfor %}</select></div>
-  <div class="col-6 col-md-3"><input class="form-control" type="number" min="0" name="max_price" value="{{ f.max_price }}" placeholder="Max price (Rs)" aria-label="Max price"></div>
-  <div class="col-6 col-md-3"><input class="form-control" type="date" name="date_from" value="{{ f.date_from }}" aria-label="From date"></div>
-  <div class="col-6 col-md-3"><input class="form-control" type="date" name="date_to" value="{{ f.date_to }}" aria-label="To date"></div>
-  <div class="col-12 col-md-3 d-grid"><button class="btn btn-teal">Apply filters</button></div>
+<section class="hero" aria-labelledby="hero-heading">
+ <div class="hero-copy"><span class="eyebrow hero-eyebrow">THE CAMPUS EXPERIENCE</span>
+ <h1 id="hero-heading">Make time for<br class="d-none d-md-block"> <em>something good.</em></h1>
+ <p>Discover what’s happening on campus. Find your next event, reserve a spot and carry your ticket with you.</p>
+ <div class="search" role="search">{{ icon('search') }}<input name="q" form="filters" value="{{ f.q }}" placeholder="Search events…" aria-label="Search events"><button class="btn btn-accent" form="filters">Find events {{ icon('arrow') }}</button></div>
+ <a class="hero-link" href="/hire">Planning something? Hire a venue <span aria-hidden="true">↗</span></a></div>
+ <div class="hero-art" aria-hidden="true"><div class="hero-tag"><span class="hero-tag-icon">{{ icon('ticket') }}</span><div><strong>Your next great memory.</strong><small>Discover · Book · Experience</small></div></div></div>
+</section>
+<div class="benefit-strip" aria-label="Booking features"><span>{{ icon('calendar') }} Discover campus events</span><span>{{ icon('ticket') }} Digital QR tickets</span><span>{{ icon('building') }} Reserve a venue</span></div>
+<section aria-labelledby="discover-heading" class="discovery">
+ <div class="section-heading"><div><span class="eyebrow">FIND YOUR THING</span><h2 id="discover-heading">Explore events</h2></div><span class="muted small">{{ events|length }} {{ 'event' if events|length == 1 else 'events' }} found</span></div>
+ <div class="chips mb-3" aria-label="Event categories">
+  <a class="chip {{ 'on' if not f.category }}" href="/events?{{ dict(f, category='')|urlencode }}" {% if not f.category %}aria-current="true"{% endif %}>All events</a>
+  {% for c in event_categories %}<a class="chip {{ 'on' if f.category == c }}" href="/events?{{ dict(f, category=c)|urlencode }}" {% if f.category == c %}aria-current="true"{% endif %}>{{ c }}</a>{% endfor %}
  </div>
-</form>
-<div class="row g-3">
-{% for e in events %}
- <div class="col-12 col-lg-6"><a class="text-decoration-none text-reset" href="/events/{{ e.id }}">
-  <div class="stub"><div class="stub-main">
-   <div class="muted small">{{ e.category }} · {{ e.venue.name }}</div>
-   <h2 class="h5 my-1">{{ e.title }}</h2>
-   <div class="small">{{ e.start|dt }}</div>
-   <div class="small mt-1">From <strong>{{ (e.categories|map(attribute='price')|min)|money if e.categories else '–' }}</strong>
-    {% set left = e.categories|sum(attribute='quantity') - e.categories|sum(attribute='sold') - e.categories|sum(attribute='held') %}
-    · {% if left > 0 %}{{ left }} left{% else %}<span class="text-danger">sold out · waitlist open</span>{% endif %}</div>
-  </div><div class="stub-side"><div class="day">{{ e.start.strftime('%d') }}</div><div class="mon">{{ e.start.strftime('%b') }}</div></div></div></a></div>
-{% else %}<div class="col-12"><div class="panel muted">No events match. Clear a filter or check back soon.</div></div>{% endfor %}
-</div>{% endblock %}
+ <div class="discovery-layout"><aside class="filter-aside"><details class="filter-disclosure" open data-responsive-filter {% if f.venue_id or f.max_price or f.date_from or f.date_to %}data-filter-active{% endif %}><summary>{{ icon('filter') }} Filters</summary><form class="panel filter-panel mb-4" id="filters" method="get" action="/events">
+  <div class="d-flex align-items-center justify-content-between mb-3"><h3 class="h6 m-0">Refine results</h3><a class="small" href="/events">Clear filters</a></div>
+  <div class="filter-fields">
+   <div class="filter-field"><label class="form-label" for="filter-cat">Category</label><select id="filter-cat" class="form-select" name="category"><option value="">All categories</option>{% for c in event_categories %}<option {{ 'selected' if f.category == c }}>{{ c }}</option>{% endfor %}</select></div>
+   <div class="filter-field"><label class="form-label" for="filter-venue">Venue</label><select id="filter-venue" class="form-select" name="venue_id"><option value="">All venues</option>{% for v in venues %}<option value="{{ v.id }}" {{ 'selected' if f.venue_id == v.id|string }}>{{ v.name }}</option>{% endfor %}</select></div>
+   <div class="filter-field"><label class="form-label" for="filter-price">Max price (Rs)</label><input id="filter-price" class="form-control" type="number" min="0" name="max_price" value="{{ f.max_price }}" placeholder="Any price"></div>
+   <div class="filter-field"><label class="form-label" for="filter-from">From date</label><input id="filter-from" class="form-control" type="date" name="date_from" value="{{ f.date_from }}"></div>
+   <div class="filter-field"><label class="form-label" for="filter-to">To date</label><input id="filter-to" class="form-control" type="date" name="date_to" value="{{ f.date_to }}"></div>
+   <div class="filter-field"><button class="btn btn-teal w-100">Apply filters</button></div>
+  </div>
+ </form></details></aside>
+ <div class="results-pane"><div class="results-toolbar"><span><strong>{{ events|length }}</strong> {{ 'result' if events|length == 1 else 'results' }}{% if f.q %} for “{{ f.q }}”{% endif %}</span><label class="sort-label" for="event-sort">Sort by <select class="form-select" id="event-sort" data-event-sort><option value="date">Soonest first</option><option value="price">Lowest price</option><option value="title">Event name</option></select></label></div>
+ <div class="row g-3" data-event-grid>
+ {% for e in events %}
+ {% set left = e.categories|sum(attribute='quantity') - e.categories|sum(attribute='sold') - e.categories|sum(attribute='held') %}
+ <div class="col-12 col-sm-6 col-xxl-4" data-event-item data-date="{{ e.start.isoformat() }}" data-price="{{ (e.categories|map(attribute='price')|min) if e.categories else '' }}" data-title="{{ e.title }}"><article class="event-card h-100">
+  <a class="event-card-link" href="/events/{{ e.id }}">
+   <div class="event-cover cover-{{ e.category|lower }}">
+    {% if e.venue.image_url %}<img src="{{ e.venue.image_url }}" alt="" loading="lazy" data-cover-image>{% endif %}
+    <span class="cover-art" aria-hidden="true">{{ {'Concert':'♫','Workshop':'✳','Seminar':'◈','Conference':'◎'}.get(e.category,'✦') }}</span>
+    <span class="cover-label">{{ e.category }}</span><div class="date-tile"><strong>{{ e.start.strftime('%d') }}</strong><span>{{ e.start.strftime('%b') }}</span></div>
+   </div>
+   <div class="event-card-body"><div class="event-meta">{{ e.start|dt }}</div><h3>{{ e.title }}</h3><p class="event-location">{{ icon('pin') }} {{ e.venue.name }}</p>
+    <div class="event-card-bottom"><div><span class="small muted">From</span><strong class="event-price">{{ (e.categories|map(attribute='price')|min)|money if e.categories else '–' }}</strong></div><span class="event-arrow">{{ icon('arrow') }}<span class="visually-hidden">View event</span></span></div>
+    <div class="availability {{ 'availability-full' if left <= 0 }}"><span aria-hidden="true"></span>{{ (left|string ~ ' tickets left') if left > 0 else 'Sold out · waitlist' }}</div></div>
+  </a></article></div>
+ {% else %}<div class="col-12"><div class="panel empty-state"><span class="eyebrow">NO RESULTS</span><h3 class="h4">No matching events</h3><p class="muted">Try a different search or clear your filters.</p><a class="btn btn-teal" href="/events">Show all events</a></div></div>{% endfor %}
+ </div>
+</div></div>
+</section>{% endblock %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Hire a venue{% endblock %}
 {% from "_macros.html" import csrf with context %}
 {% block content %}
-<h1 class="h2 mb-3">Hire a whole venue</h1>
+<header class="page-heading"><span class="eyebrow">EVENTSPHERE</span><h1 class="h2 mt-1">Hire a whole venue</h1><p class="muted">Choose a space, select your time and get a venue availability decision.</p></header>
 <div class="row g-4"><div class="col-lg-6">
 <form class="panel" method="post" action="/hire">{{ csrf() }}
  <label class="form-label" for="venue_id">Venue</label>
